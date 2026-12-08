@@ -1,0 +1,5 @@
+# NOTES
+**What broke:** (1) `normalize_city` looked up aliases case-sensitively, so "bangalore"/"PUNE" slipped through. (2) `min_years` took the LAST number, so "0-2 yrs" became 2 and "1-3 years" became 3, hiding freshers. (3) `dedupe` keyed on raw company/title/city, so case differences and "Bangalore" vs "Bengaluru" counted as different posts.
+**What I changed:** alias lookup uses lowercase; `min_years` takes the smallest number; `dedupe` keys on casefolded company + title + normalized city (URL/utm params are not in the key). Added `search()` (clean, filter, newest first) and Flask `GET /jobs?city=&q=&fresher_only=` in `app.py`. Added `pytest.ini` (so `pytest -q` finds the package) and `tests/test_search.py`; original tests untouched.
+**Threw away:** a URL-stripping dedupe key (the docstring says company+title+city) and a fuzzy city matcher (over-engineered).
+**Limits:** NOT deployed (no network from my sandbox); run locally with `pip install flask && python app.py`. Data noise like "Senior Software Engineer" marked Fresher is trusted as-is. "Delhi" and "Navi Mumbai" are merged into "New Delhi"/"Mumbai" per the alias table.
